@@ -148,6 +148,22 @@ function Applications({ onLogout }) {
     setNotice(`${prijava(ids.length)}: status je sada „${STATUS_LABEL[status]}“.`);
   }
 
+  async function remove() {
+    const names = selectedRows.map((r) => r.full_name);
+    const list = names.length > 5 ? `${names.slice(0, 5).join(', ')} i još ${names.length - 5}` : names.join(', ');
+    if (!window.confirm(`Trajno obrisati ${prijava(names.length)} (${list})?\n\nOvo ne može da se poništi.`)) return;
+    setBusy(true);
+    setNotice('');
+    const r = await api('/api/admin/applications', { method: 'DELETE', body: { ids: [...selected] } });
+    setBusy(false);
+    if (r.status === 401) return onLogout();
+    if (!r.ok) return setError(r.json.error || 'Brisanje nije uspelo.');
+    const gone = new Set(r.json.deleted);
+    setRows((rs) => rs.filter((x) => !gone.has(x.id)));
+    setSelected(new Set());
+    setNotice(`Obrisano: ${prijava(gone.size)}.`);
+  }
+
   async function onSent(result) {
     await load();
     setSelected(new Set());
@@ -278,6 +294,7 @@ function Applications({ onLogout }) {
           </p>
           <div className="action-buttons">
             <button className="ghost" onClick={() => setSelected(new Set())}>Poništi izbor</button>
+            <button className="danger" disabled={busy} onClick={remove}>Obriši</button>
             <button className="secondary" disabled={busy || allHave('prijavljen')} onClick={() => setStatus('prijavljen')}>
               Vrati na prijavljen
             </button>
