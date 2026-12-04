@@ -151,7 +151,8 @@ function Applications({ onLogout }) {
   async function remove() {
     const names = selectedRows.map((r) => r.full_name);
     const list = names.length > 5 ? `${names.slice(0, 5).join(', ')} i još ${names.length - 5}` : names.join(', ');
-    if (!window.confirm(`Trajno obrisati ${prijava(names.length)} (${list})?\n\nOvo ne može da se poništi.`)) return;
+    const n = names.length;
+    if (!window.confirm(`Trajno obrisati ${n} ${plural(n, 'prijavu', 'prijave', 'prijava')} (${list})?\n\nOvo ne može da se poništi.`)) return;
     setBusy(true);
     setNotice('');
     const r = await api('/api/admin/applications', { method: 'DELETE', body: { ids: [...selected] } });
@@ -161,7 +162,7 @@ function Applications({ onLogout }) {
     const gone = new Set(r.json.deleted);
     setRows((rs) => rs.filter((x) => !gone.has(x.id)));
     setSelected(new Set());
-    setNotice(`Obrisano: ${prijava(gone.size)}.`);
+    setNotice(`Obrisano prijava: ${gone.size}.`);
   }
 
   async function onSent(result) {
